@@ -74,7 +74,7 @@ Reading data.
 
 getwd()
 list.files("..")
-nematode <- read.csv("data/03_nematode_rs.csv")
+nematode <- read.csv("../data/03_nematode_rs.csv")
 
 nematode
 ```
@@ -274,16 +274,32 @@ This approach creates a bit of a brain-twist, since we are creating data sets (a
 
 
 ```{r}
-nematode_mods 
+nematode_mods <- nematode_w %>%
   # Pivotting longer for the response variables
-
+pivot_longer(cols = mel_s:eggs_r,
+             names_to = "resp_var",
+             values_to = "resp_val") %>%
+  
   # Pivotting longer for the explanatory variables  
-
+pivot_longer(cols = b:nli,
+             names_to = "exp_var",
+             values_to = "exp_val")%>%
+  arrange(resp_var, exp_var)%>%
   # Creating groups of resp_var and exp_var
-
+group_by(resp_var, exp_var)%>%
+  nest()%>%
+  
   # Applying linear model to each element
-
+mutate(lm = map(data,
+  ~lm(resp_val~ exp_val,
+      data = .x)
+  
+))
   # Extracting R2 for each element  
+
+
+nematode_mods$lm[1]
+
 
 
 ```
